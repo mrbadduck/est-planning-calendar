@@ -35,7 +35,12 @@ function coda(env) {
   const auth = { Authorization: `Bearer ${env.CODA_API_TOKEN}`, 'Content-Type': 'application/json' };
   return { base, docId, auth, rowsUrl: `${base}/docs/${docId}/tables/${env.CODA_TABLE_ID}/rows` };
 }
-const todayIn = (tz, d = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: tz || 'America/Chicago' }).format(d);
+// YYYY-MM-DD in tz, built from parts so it never depends on a locale's date pattern.
+export const todayIn = (tz, d = new Date()) => {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: tz || 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit' })
+    .formatToParts(d).map((x) => [x.type, x.value]));
+  return `${p.year}-${p.month}-${p.day}`;
+};
 
 async function kvGet(env, key) {
   const kv = env.CACHE; if (!kv) return null;
@@ -273,11 +278,15 @@ export async function runSweep(env) {
       const q = continuation ? `&continuation=${encodeURIComponent(continuation)}` : '';
       const r = await ebFetch(env, `/organizations/${env.EVENTBRITE_ORG_ID}/events/?order_by=start_desc&expand=venue,ticket_classes&status=all${q}`, 'GET', undefined, { quiet: true });
       if (!r.ok) { warn({ sweep: 'listing failed', status: r.status }); return out; }
-      for (const ev of (r.body && r.body.events) || []) {
+      const evs = (r.body && r.body.events) || [];
+      for (const ev of evs) {
         if (String((ev.start && ev.start.local) || '').slice(0, 10) < cutoff) { done = true; break; }
         listed.push(ev);
       }
       const p = (r.body && r.body.pagination) || {};
+      // What this page held, so a sweep that sees nothing says why.
+      note({ sweepPage: pages, cutoff, events: evs.length, firstStart: evs[0] && evs[0].start && evs[0].start.local,
+        lastStart: evs.length ? evs[evs.length - 1].start && evs[evs.length - 1].start.local : null, kept: listed.length, more: !!p.has_more_items });
       continuation = p.has_more_items ? p.continuation : null;
     } while (!done && continuation && ++pages < SWEEP_MAX_PAGES);
     out.seen = listed.length;
