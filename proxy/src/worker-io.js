@@ -73,7 +73,10 @@ export async function ebFetch(env, path, method = 'GET', body, opts = {}) {
   const reqBody = body ? JSON.stringify(body) : undefined;
   const r = await fetch(`${EB_BASE}${path}`, {
     method,
-    headers: { Authorization: `Bearer ${env.EVENTBRITE_TOKEN}`, 'Content-Type': 'application/json' },
+    // Content-Type only with a body: on a GET, Eventbrite then ignores order_by (seen on the
+    // org events list, which came back oldest-first and stopped the sweep at once).
+    headers: reqBody ? { Authorization: `Bearer ${env.EVENTBRITE_TOKEN}`, 'Content-Type': 'application/json' }
+                     : { Authorization: `Bearer ${env.EVENTBRITE_TOKEN}` },
     body: reqBody,
   });
   const text = await r.text();

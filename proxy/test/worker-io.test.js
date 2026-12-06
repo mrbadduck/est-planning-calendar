@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { publishLogCells, logPublishMany, readAllRows, bustEventCaches, ROWS_KV_KEY, GATHER_KV_KEY } from '../src/worker-io.js';
+import { publishLogCells, logPublishMany, readAllRows, bustEventCaches, ROWS_KV_KEY, GATHER_KV_KEY, ebFetch } from '../src/worker-io.js';
 
 const cell = (cells, col) => cells.find((c) => c.column === col).value;
 
@@ -350,4 +350,18 @@ test('overlayRead planning: a failed refill keeps today\'s stale cell and consol
     assert.ok(errs.some((x) => /no KV names for venues/.test(x)), errs.join('\n'));
   });
   assert.equal(await env.CACHE.get(VENUES_KV_KEY), null, 'a failed read is never cached');
+});
+
+test('ebFetch sends Content-Type only with a body (on a GET, Eventbrite ignores order_by)', async () => {
+  const seen = [];
+  const orig = globalThis.fetch, log = console.log;
+  globalThis.fetch = async (url, init) => { seen.push(init.headers); return new Response('{}', { status: 200 }); };
+  console.log = () => {};
+  try {
+    await ebFetch({ EVENTBRITE_TOKEN: 't' }, '/organizations/1/events/?order_by=start_desc');
+    await ebFetch({ EVENTBRITE_TOKEN: 't' }, '/events/1/', 'POST', { event: {} });
+  } finally { globalThis.fetch = orig; console.log = log; }
+  assert.equal(seen[0]['Content-Type'], undefined);
+  assert.equal(seen[0].Authorization, 'Bearer t');
+  assert.equal(seen[1]['Content-Type'], 'application/json');
 });
