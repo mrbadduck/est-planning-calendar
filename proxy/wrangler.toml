@@ -42,7 +42,7 @@ EVENTBRITE_AREA_REGION = "TN"               # coarse public region/state
 CODA_PUBLISH_LOG_TABLE = "grid-CJNl0A1OGZ"  # Publish Log table — append-only audit of publish attempts
 CODA_FEEDBACK_TABLE = "grid-pP5rwauO2j"     # Roadmap Feedback table — votable ideas board
 EB_SYNC_MODE = "live"                        # Eventbrite -> plan sync (webhook + 15-minute sweep): off | live
-GCAL_MODE = "shadow"                           # Google Calendar from the Worker (src/gcal-run.js): off | shadow (Publish Log only) | live
+GCAL_MODE = "live"                           # Google Calendar from the Worker (src/gcal-run.js): off | shadow (Publish Log only) | live
 OVERLAY_MODE = "off"                        # write overlay Durable Object (src/overlay-do.js): off | live
 GATHER_BASE = "https://gather.eastsidetribe.org"   # the gCal description's "Sign up to help" link
 GCAL_CALENDAR_ID = "3ikkbd9eifdc10giebh2k0r05g@group.calendar.google.com"   # East Side Tribe Events; unset = gCal sync off
