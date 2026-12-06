@@ -1,6 +1,6 @@
 import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { syncEbEvent, runSweep, ebWebhook } from '../src/eb-sync-run.js';
+import { syncEbEvent, runSweep, ebWebhook, todayIn } from '../src/eb-sync-run.js';
 import { PLANNING_COLS as C } from '../src/coda-columns.js';
 
 // ── stubs: a KV and a fetch that routes by URL ──
@@ -336,4 +336,11 @@ test('M4: a sweep whose row read hit the page cap imports nothing, still flows i
   assert.equal(calls.filter((c) => c.method === 'POST' && /tables\/T\/rows$/.test(c.url)).length, 0, 'no import upsert');
   const why = logs().filter((l) => /page cap/.test(l.message));
   assert.equal(why.length, 1); assert.match(why[0].message, /no imports/i);
+});
+
+test('todayIn is YYYY-MM-DD in the given time zone, whatever the locale pattern', () => {
+  const d = new Date('2026-12-06T03:30:00Z');   // still Dec 5 in Chicago
+  assert.equal(todayIn('America/Chicago', d), '2026-12-05');
+  assert.equal(todayIn('UTC', d), '2026-12-06');
+  assert.match(todayIn(undefined, d), /^\d{4}-\d{2}-\d{2}$/);
 });
