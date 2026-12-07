@@ -34,7 +34,7 @@ reads **fresh from the Worker**: a new tab, or a second browser signed in as som
   - Note the newest Publish Log row.
   - Note today's Durable Objects requests in the Cloudflare dashboard (Workers → est-planning-proxy → Metrics).
 - [ ] **QA event:**
-  - Create it in A with **[[+ New event]]**: Title `QA overlay — delete me`.
+  - Create it in A with **[[+ New event]]**: Title `QA test — ignore`.
   - Set the date ≥ 3 weeks out and keep it Draft.
   - It must not reach Eventbrite, gather or the calendar until the steps that say so.
 - [ ] **Pass rule for every row (unless it says otherwise):**
@@ -93,8 +93,10 @@ merge path.
 - [ ] Edit a field and **immediately** (≤ 2 s) [[Reopen]].
   - No *still saving* error: the app sends `unconfirmed`, the Worker merges.
   - Then propose again.
-- [ ] **Exposure:** an Approved upcoming event goes to gather and to the next calendar
-  sweep (:03/:18/:33/:48). Run 4–7 in one stretch right after a sweep and delete in step 9.
+- [ ] **Exposure (accepted by Eric, 2026-12-06):** once Approved, the QA event shows on the
+  public *East Side Tribe Events* calendar and to leads in gather until step 9 deletes it.
+  [[Add to Eventbrite]] also syncs the calendar at once. Adding it emails no one: the
+  Worker sets no attendees. Keep the title `QA test — ignore`.
 - [ ] [[Approve]] in A, then:
   - B's event page shows Approved, Approved by = A, within 10 s.
   - Within 10 s, gather in B lists the event as a preview. That is the gather snapshot merge.
@@ -102,6 +104,10 @@ merge path.
   values from step 3. The runner reads Coda directly; after ~28 s that's correct.
 
 ## 5. Eventbrite (draft only; never [[Publish]])
+
+Stop at the private draft. Eventbrite tells followers about an event only when it's
+published, so a draft emails no one. Never click [[Publish]], [[Update listing]] or
+**Unpublish**; deleting the QA event in step 9 removes the draft.
 
 - [ ] Edit the Title, then within 5 s [[Add to Eventbrite]] (draft).
   - The Eventbrite draft's title is the **edited** one: publish reads the merged row.
