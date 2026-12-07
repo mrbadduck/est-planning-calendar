@@ -27,7 +27,7 @@ reads **fresh from the Worker**: a new tab, or a second browser signed in as som
 - [ ] **Two browsers.**
   - **A:** Eric (Tribal Council), plan.
   - **B:** another Program Lead account, or an incognito window as a second lead. Plan,
-    plus gather as a member.
+    plus gather signed in as that lead (gather shows an approved, unpublished event only to leads and council, as a preview).
 - [ ] **Logs:** `cd proxy && npx wrangler tail --format pretty | tee /tmp/overlay-qa.log`,
   left running.
 - [ ] **Baselines:**
@@ -97,7 +97,7 @@ merge path.
   sweep (:03/:18/:33/:48). Run 4–7 in one stretch right after a sweep and delete in step 9.
 - [ ] [[Approve]] in A, then:
   - B's event page shows Approved, Approved by = A, within 10 s.
-  - Within 10 s, gather in B lists the event. That is the gather snapshot merge.
+  - Within 10 s, gather in B lists the event as a preview. That is the gather snapshot merge.
 - [ ] Next calendar sweep: *East Side Tribe Events* has the QA event once, with the field
   values from step 3. The runner reads Coda directly; after ~28 s that's correct.
 
@@ -133,7 +133,7 @@ merge path.
 
 - [ ] In A, on the QA event's [[Potluck & Volunteers]], use [[+ Add sign-up]] (label
   `QA slot`, 2 spots). gather in B shows the slot within 10 s.
-- [ ] In B (gather, as a member), sign up for `QA slot`:
+- [ ] In B (gather, signed in as the lead), sign up for `QA slot`:
   - The slot shows signed up at once.
   - **Remove my sign-up** is disabled with a spinner and *Saving…*.
   - It turns enabled within ~30 s, without a reload.
