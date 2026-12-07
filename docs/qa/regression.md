@@ -49,7 +49,7 @@ Every step, unless it says otherwise:
 
 ## 1. Smoke
 
-- [ ] Edit the Title. **Saving…** lasts about 1 s, not ~28 s.
+- [ ] Edit the Title. **Saving…** lasts about 2 s (Coda accepting the write), not ~28 s.
 - [ ] In the tail, `GET /mutation/<id>` turns `completed: true` within ~30 s.
 - [ ] No `overlay:` lines in the tail. The overlay logs only problems.
 
@@ -59,8 +59,10 @@ If this fails, stop. Decide with Eric whether to set `OVERLAY_MODE = "off"` and 
 
 - [ ] Create `QA overlay 2 — delete me` in A. B's `qa-wait` on its Title matches within 10 s,
   well before the ~28 s apply.
-- [ ] Edit its Title within 5 s of create. B shows the edited Title. After 60 s Coda has the
-  edited Title once, with no duplicate row.
+- [ ] Edit its Title within 5 s of create. The app holds that edit until the create applies
+  (~30 s; the create pattern), then saves it: B shows the original Title at once and the edited
+  one within 10 s of that save. After 60 s more, Coda has the edited Title once, with no
+  duplicate row.
 
 ## 3. Field matrix (QA event; A edits, B reads)
 
@@ -101,12 +103,14 @@ Not in the app, so not tested: Planning Notes (column exists, no field), free-te
   Adding it to Eventbrite syncs the calendar at once. No one is emailed: the Worker sets no
   attendees. Keep the title `QA test — ignore`.
 - [ ] [[Approve]] in A. Within 10 s, B shows Approved, Approved by = QA Test Council, and
-  gather in B lists the event as a preview (the gather snapshot merge). Approved at is the
-  America/Chicago date; after 6 pm Central it is tomorrow's (#84).
+  gather in B lists the event as a preview (the gather snapshot merge). Approved at should be
+  today's America/Chicago date; until #84 is fixed it is the UTC date, so tomorrow's after
+  6 pm Central (5 pm in summer).
 - [ ] Next calendar sweep: the calendar has the QA event once, with the step 3 values.
-- [ ] **Reopen** is offered only on a cancelled event, and Cancel only on a published one,
-  which this pass never makes. To test it, set the QA event's Status to Cancelled in the Coda
-  doc, edit a field in A, and click [[Reopen]] about 4 s later: no *still saving* error (the app
+- [ ] *Optional.* **Reopen** is offered only on a cancelled event, and Cancel only on a
+  published one, which this pass never makes. To test it, set the QA event's Status to
+  Cancelled in the Coda doc (a hand edit; do it only on the QA row), edit a field in A, and
+  click [[Reopen]] about 4 s later: no *still saving* error (the app
   sends `unconfirmed`, the Worker merges), and B shows Draft within 10 s. Then propose and
   approve again.
 
@@ -128,29 +132,34 @@ cleanup deletes the draft.
 ## 6. Venues
 
 - [ ] On a test-safe venue, [[Edit address]] → change the suite line → [[Save address]]. The
-  dialog closes at once. B: `qa-call lead2 GET /venues/<id>` shows it within 10 s. Put the
+  dialog shows *Saving address…* for ~2 s (until Coda accepts), then closes, with no ~30 s wait.
+  The QA venue added below works as the test-safe venue. B: `qa-call lead2 GET /venues/<id>` shows it within 10 s. Put the
   address back.
 - [ ] [[Add venue]] `QA venue — delete me` **with a street** (any type; a home without a street
   fails with [[Add the street]] until #85 is fixed). The dialog stays open until Coda accepts
   (~3 s), then closes. The chip shows a spinner and [[Adding venue… this takes about half a
   minute]], [[Edit address]] is disabled, then **Venue added** and the QA event's Venue is the
   new venue. Focus after the dialog closes goes to the page body today (#86).
-- [ ] While the add is pending, a second Add gives *Still adding the last venue…*.
+- [ ] While the add is pending, a second Add gives *Still adding the last venue…*. The venue
+  search and Clear venue are hidden on that event while it's pending, so start the second Add
+  from another event's **Where**.
 - [ ] B's venue list (`qa-call lead2 GET /ref/venues`) has the new venue within 10 s of **Venue added**.
 
 ## 7. gather sign-ups
 
-- [ ] In A, on the QA event's [[Potluck & Volunteers]], [[+ Add sign-up]] `QA slot`, 2 spots.
-  gather in B shows it within 10 s.
+- [ ] In A, on the QA event's [[Potluck & Volunteers]], add a Volunteer slot `QA slot` with 2
+  spots, and a Potluck slot `QA dish` (needed for the type-while-saving check). gather in B
+  shows them within 10 s.
 - [ ] In B (gather, as QA Test Lead Two), sign up for `QA slot`. It shows signed up at once;
   **Remove my sign-up** is replaced by a disabled *Saving…* with a spinner, and returns within
   ~30 s without a reload.
 - [ ] While *Saving…*, type in another slot's form. The 4 s re-fetch must not wipe the text or
   move the caret.
 - [ ] A's [[Attendees]] roster shows B's sign-up within 10 s ([[Signed up, not registered]]).
-- [ ] B edits the sign-up note, then **Remove my sign-up**: gone in B at once, gone from A's
+- [ ] B **Remove my sign-up** (gather has no way to edit a note after signing up; the note goes
+  in with [[I’m in]]): gone in B within ~2 s, gone from A's
   roster within 10 s, the slot back to 0/2.
-- [ ] A removes the slot. An open gather page doesn't update for a removed slot: **reload** B
+- [ ] A removes the slots. An open gather page doesn't update for a removed slot: **reload** B
   within 10 s and it's gone. (Slot labels can't be edited; nothing to test there.)
 
 ## 8. Second writer and stress
@@ -169,8 +178,8 @@ second browser signed in as QA Test Lead Two.
 ## 9. Cleanup
 
 - [ ] [[Delete event]] on both QA events (`confirm()`: see *Driving it*). The Eventbrite draft
-  goes too. B: `qa-wait lead2 '!rows.some((x) => x.id==="i-…")' 20` within 10 s. The next
-  calendar sweep removes the calendar event; gather drops it.
+  goes too, and the Publish Log shows the calendar removal at once. B:
+  `qa-wait lead2 '!rows.some((x) => x.id==="i-…")' 20` within 10 s; gather drops it.
 - [ ] **After ~8 min, check the delete applied:** `GET /rows/<id>` in Coda returns 404 and
   `/rows?fresh=1` doesn't have it. A delete accepted but never applied came back in #82; if it
   did, delete again through the Worker and add to #82.
