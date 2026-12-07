@@ -96,10 +96,10 @@ App live at `plan.eastsidetribe.org` (Netlify) → Worker
 - **Sync runners read through the overlay, and the markers retire** (follow-up to 0012).
   `eb-sync-run.js` and `gcal-run.js` read and write through `overlayRead` / `codaWrite`, and
   `ebpending:`, `eb-row:importing` and the calendar tombstones go, with `SWEEP_MAX_EVENTS`
-  and the call-budget comments revisited in the same step. First verify whether Durable
-  Object calls count toward the 50 subrequests a free-plan invocation allows, and record the
-  answer in `docs/deployment.md`. Until then, `scripts/check.sh` rule 7 allowlists both
-  runners.
+  and the call-budget comments revisited in the same step. Durable Object calls don't count
+  toward the free plan's 50 external subrequests (they use the separate 1,000 for Cloudflare
+  services; `docs/deployment.md`, 2026-12-06). Until then, `scripts/check.sh` rule 7
+  allowlists both runners.
 
 ## Open decisions
 
