@@ -1,5 +1,9 @@
 # QA plan: fast saves live (`OVERLAY_MODE = "live"`, PR #81)
 
+> **History.** This plan ran on 2026-12-07, after #81 switched fast saves on. Its findings are
+> #82–#87. The maintained, reusable checklist is now `docs/qa/regression.md`; update that one,
+> not this.
+
 Run after #81 merges and CI deploys. It writes to **prod Coda**, so it runs only with Eric's
 OK. Eric runs it, or a session drives it with Claude in Chrome. Allow about 75 minutes,
 mostly waiting.

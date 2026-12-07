@@ -1,6 +1,7 @@
 # QA test people
 
-Test identities for QA against the live app and Worker (first used for the fast-saves QA,
+Test identities for QA against the live app and Worker, used by the regression checklist
+`docs/qa/regression.md` (first used for the fast-saves QA,
 `docs/superpowers/plans/2026-12-06-overlay-live-qa.md`). They are real rows in
 `EST People SRC`, added 2026-12-06 with Eric's OK. Each row's Notes says it is a test account.
 
@@ -24,6 +25,9 @@ All the emails are `+` variants of the ops@eastsidetribe.org mailbox
 3. After that, `node scripts/qa/qa-call.mjs lead2 GET '/rows'` calls the Worker as that person.
    It refreshes the token by itself; the refresh token is kept in
    `~/.config/est-qa/tokens.json` (mode 600, outside the repo).
+
+4. To wait for a change to reach a reader, `node scripts/qa/qa-wait.mjs lead2 '<predicate>' 20`
+   polls `GET /rows` until a row matches and prints the elapsed time (usage in its header).
 
 `qa-call.mjs` reads by default. Any write needs `--write` and goes to prod Coda, so use it only
 in a QA pass Eric has OK'd.
