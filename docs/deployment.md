@@ -259,6 +259,8 @@ reads. It ships **off**; turning it on is a deliberate step.
    minute. Watch the Worker logs (`npx wrangler tail`): no `overlay:` lines (the overlay
    logs only problems), and `GET /mutation/<requestId>` answering `completed: true` within
    ~30 s. Check the Publish Log has no new error rows.
+   Then run the full post-flip QA: `docs/superpowers/plans/2026-12-06-overlay-live-qa.md`
+   (every field type, gather, venues, the live sync runners, a second reader).
 5. Once `live` has held for a while, the "after the flip" help PR: tighten
    `web/help/guide.md` (saves usually take a moment) and add the whats-new lines (plan
    `2026-11-23-write-through-overlay.md`, Deferred), including PR B's: *[[Save address]]
