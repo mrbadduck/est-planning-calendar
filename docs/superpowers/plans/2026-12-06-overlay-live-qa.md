@@ -24,6 +24,9 @@ reads **fresh from the Worker**: a new tab, or a second browser signed in as som
 
 ## Setup (5 min)
 
+- [ ] **Test people:** `docs/qa/test-people.md`. Sign in `tc`, `lead1`, `lead2` and `member` with
+  `scripts/qa/qa-auth.mjs`. The "B" checks can run as `node scripts/qa/qa-call.mjs lead2 GET /rows`
+  instead of a second browser; keep one browser for the on-screen checks.
 - [ ] **Two browsers.**
   - **A:** Eric (Tribal Council), plan.
   - **B:** another Program Lead account, or an incognito window as a second lead. Plan,
