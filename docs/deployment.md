@@ -238,22 +238,29 @@ reads. It ships **off**; turning it on is a deliberate step.
   requests a day, 13,000 GB-s of duration a day, 5 GB of stored data, and daily caps on rows
   read and written (about 5 million and 100,000). EST's volume (one record call per write,
   one read call per read, an alarm every 5 s only while something is pending) is far below
-  these. **Also verify** whether a Durable Object call counts toward the 50 subrequests an
-  invocation allows; until then, count each as one (the sync-runner follow-up in
-  `docs/roadmap.md` depends on the answer).
+  these.
+- **Durable Object calls and the 50-subrequest cap (answered 2026-12-06).** Since Feb 2026
+  Cloudflare's limits page splits the free plan's budget: 50 *external* subrequests plus
+  1,000 subrequests *to Cloudflare services* per invocation. A Durable Object call is a
+  Cloudflare-service call, so it does not use the 50. The budget comments that count each
+  DO call as one are conservative (publish's worst case is ~37 external, not ~44).
 
 **Before the flip** (Eric, after merge):
 1. `cd proxy && npx wrangler deploy --dry-run`: the bundle builds and the binding and
    migration are listed.
 2. The read-only `/columns` check: every planning column the app or the Worker writes is a
    plain (non-calculated) column, and its relations point at People, Programs, Venues or
-   Venue Types, the tables whose names the merge knows. **Done 2026-11-23** (read-only).
+   Venue Types, the tables whose names the merge knows. **Done 2026-11-23, again 2026-12-06** (read-only;
+   unchanged. The three other relations, Eventbrite Event, gCal Event and Linked EST Events SRC
+   row, nothing writes; the merge reads them as stale).
    Repeat it if columns change in Coda before the flip.
 3. Set `OVERLAY_MODE = "live"` in `proxy/wrangler.toml` in a small PR; CI deploys it on merge.
 4. Make one edit by hand in plan. The button says **Saving…** for about a second, not half a
    minute. Watch the Worker logs (`npx wrangler tail`): no `overlay:` lines (the overlay
    logs only problems), and `GET /mutation/<requestId>` answering `completed: true` within
    ~30 s. Check the Publish Log has no new error rows.
+   Then run the full post-flip QA: `docs/superpowers/plans/2026-12-06-overlay-live-qa.md`
+   (every field type, gather, venues, the live sync runners, a second reader).
 5. Once `live` has held for a while, the "after the flip" help PR: tighten
    `web/help/guide.md` (saves usually take a moment) and add the whats-new lines (plan
    `2026-11-23-write-through-overlay.md`, Deferred), including PR B's: *[[Save address]]
