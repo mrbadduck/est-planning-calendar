@@ -1,61 +1,60 @@
-# East Side Tribe - Programming Planning Calendar
+# Plan and Gather
 
-Tooling for EST program planning. A full-year planning calendar **deployed
-standalone** at `plan.eastsidetribe.org` (Netlify). Leaders sign in (Firebase:
-Google or an emailed link) to draft, propose, approve and publish events. The app
-owns no data: it reads and writes the EST **Mission Control** doc in Superhuman Docs
-(formerly Coda) through a Cloudflare Worker proxy that keeps the API tokens
-server-side. Publishing approved events to Eventbrite also runs in that Worker, never
-the browser. A second app, **gather**, lets members sign up for potluck and volunteer
-slots.
+The two web apps East Side Tribe uses to run its programs.
 
-**Start with [`CLAUDE.md`](CLAUDE.md)** — the why behind the architecture, the
-non-negotiable decisions, current status, and gotchas.
+- **Plan** ([plan.eastsidetribe.org](https://plan.eastsidetribe.org)) is the year's
+  planning calendar. Program Leads draft events, Tribal Council approves them, and
+  approved events are published to Eventbrite from here.
+- **Gather** ([gather.eastsidetribe.org](https://gather.eastsidetribe.org)) is where
+  members sign up to bring a dish or lend a hand.
 
-## Components
+Neither app stores anything itself. Both read and write East Side Tribe's **Mission
+Control** doc in Superhuman Docs (formerly Coda) through a small service, the **Worker**,
+which holds the passwords and checks who is allowed to do what.
 
-| Path | What it is | Deploys to |
+## Want to change something?
+
+Read **[CONTRIBUTING.md](CONTRIBUTING.md)**. It's written for people who don't code, and
+it's how every change gets in: you propose it, and Eric reviews and releases it.
+
+Merging to `main` **is** the release. There's no step in between, so only Eric merges.
+
+## Try it on your own computer
+
+    node scripts/practice.mjs
+
+That starts the **practice copy**: Plan at <http://localhost:8090> and Gather at
+<http://localhost:8091>, with the real code and made-up people and events. You can create,
+approve and delete anything; nothing reaches the real doc, Eventbrite or anyone's inbox.
+You need [Node](https://nodejs.org) 22 or newer and this folder. There's nothing to install
+and no password to ask for.
+
+To run against the live data instead, see
+[`docs/deployment.md`](docs/deployment.md) → *Local development*. Saves there are real, so
+that way is for Eric.
+
+## What's in here
+
+| Path | What it is | Goes live through |
 |------|-----------|-----------|
-| `web/` | The planning calendar app — buildless static files (`index.html`, `styles.css`, and plain `<script>` files; see `docs/app-map.md` for the file map) | Netlify → `plan.eastsidetribe.org` |
-| `gather/` | Member sign-up app (potluck / volunteer slots) — buildless, mobile-first | Netlify → `gather.eastsidetribe.org` |
-| `shared/` | Browser code both apps use (`auth-firebase.js`); committed copies live in `web/` and `gather/` | (mirrored into each site) |
-| `proxy/` | Cloudflare Worker: holds the Superhuman Docs + Eventbrite tokens; reads, role-gated writes, Eventbrite publish | Cloudflare Workers |
-| `scripts/` | `sync-shared.sh` — copies `shared/` into both apps (`--check` = drift guard) | - |
-| `docs/` | Architecture, deployment, runbooks; design specs + plans in `docs/superpowers/` | - |
+| `web/` | Plan: plain HTML, CSS and JavaScript, no build step | Netlify |
+| `web/help/` | The help guide and What's new that leads read inside Plan | Netlify, with Plan |
+| `gather/` | Gather, built the same way | Netlify |
+| `shared/` | Sign-in code both apps use; copies live in `web/` and `gather/` | with each app |
+| `proxy/` | The Worker: tokens, roles, reads and writes, Eventbrite, Google Calendar | Cloudflare |
+| `scripts/` | Checks, the practice copy, one-off tools | not released |
+| `docs/` | How it's built and why | not released |
 
-## Quick start
+## Where to read more
 
-No build step and no mock data — locally both apps read **live** data through the
-deployed proxy (`localhost:8080` and `:8081` are on its CORS allowlist):
+- [`CONTRIBUTING.md`](CONTRIBUTING.md): how to propose a change
+- [`docs/maintaining.md`](docs/maintaining.md): access, reviewing, releasing, undoing a release
+- [`docs/GLOSSARY.md`](docs/GLOSSARY.md): what each word means, on screen and in code
+- [`docs/app-map.md`](docs/app-map.md): how Plan is put together
+- [`docs/decisions/`](docs/decisions/README.md): why things are the way they are
+- [`CLAUDE.md`](CLAUDE.md): the standing rules Claude follows in this repo
 
-    npx -y live-server web --port=8080 --no-browser     # plan app → http://localhost:8080
-    npx -y live-server gather --port=8081 --no-browser  # gather   → http://localhost:8081
+## Checks
 
-Sign-in and writes locally need `localhost` in the Firebase authorized domains, and
-local writes hit the real planning table — see
-[`docs/deployment.md`](docs/deployment.md) → *Local development*. Opening
-`web/index.html` via `file://` won't load data.
-
-**Proxy:** in `proxy/`, copy `.dev.vars.example` to `.dev.vars` and fill in real
-values, then `npm install && npm run dev`; tests: `npm test`. See
-[`proxy/README.md`](proxy/README.md).
-
-## Deploy
-
-- **`web/` and `gather/`** → Netlify, auto-deployed on push to `main` by Netlify's
-  own git integration (no build command; each site's base directory is its folder).
-- **`proxy/`** → Cloudflare Workers, auto-deployed on push to `main` touching
-  `proxy/**` by `.github/workflows/deploy-proxy.yml` (or `npm run deploy` in `proxy/`).
-- **DNS stays at Hover** — only the `plan` / `gather` subdomain records; never move
-  the nameservers (the apex carries the marketing site and Google Workspace email).
-
-Full steps: [`docs/deployment.md`](docs/deployment.md),
-[`docs/gather-deploy-runbook.md`](docs/gather-deploy-runbook.md).
-
-## Source-control conventions
-
-- `main` is always deployable. Do work on branches; open a PR into `main`.
-- **Never commit secrets.** Tokens live in Worker secrets / `.dev.vars` (gitignored).
-  See `proxy/.dev.vars.example`.
-- Keep the apps buildless. After editing anything in `shared/`, run
-  `./scripts/sync-shared.sh`.
+    ./scripts/check.sh            # quick checks, also run on every pull request
+    cd proxy && npm test          # the Worker's and the practice copy's tests

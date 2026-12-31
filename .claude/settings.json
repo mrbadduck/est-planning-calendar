@@ -10,9 +10,20 @@
       "Bash(wrangler versions deploy:*)",
       "Bash(npx wrangler versions deploy:*)",
       "Bash(gh pr merge:*)",
+      "Bash(wrangler secret:*)",
+      "Bash(npx wrangler secret:*)",
+      "Bash(gh workflow run:*)",
+      "Bash(git push origin main:*)",
       "Bash(git push --force:*)",
       "Bash(git push -f:*)",
-      "Bash(git push --force-with-lease:*)"
+      "Bash(git push --force-with-lease:*)",
+      "Read(./proxy/.dev.vars)"
+    ],
+    "ask": [
+      "Bash(node scripts/eb-webhook.mjs --apply:*)",
+      "Bash(node scripts/link-gcal-ids.mjs --apply:*)",
+      "Bash(node scripts/backfill-venue-address.mjs --apply:*)",
+      "Bash(node scripts/qa/qa-call.mjs:*)"
     ]
   },
   "hooks": {
