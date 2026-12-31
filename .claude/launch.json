@@ -2,6 +2,15 @@
   "version": "0.0.1",
   "configurations": [
     {
+      "name": "practice",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "scripts/practice.mjs"
+      ],
+      "port": 8090,
+      "autoPort": false
+    },
+    {
       "name": "web",
       "runtimeExecutable": "npx",
       "runtimeArgs": [
